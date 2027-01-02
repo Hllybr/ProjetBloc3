@@ -1,0 +1,20 @@
+<h1>Inscription confirmée</h1>
+
+<p>
+    Bonjour {{ inscription.user.prenom }},
+    ton inscription en tant que {{ inscription.role.label|lower }} est enregistrée.
+</p>
+
+<ul>
+    <li>Nom : {{ party.name }}</li>
+    <li>Description : {{ party.description }}</li>
+    <li>Date : {{ party.date|date('d/m/Y H:i') }}</li>
+    <li>Latitude : {{ party.latitude }}</li>
+    <li>Longitude : {{ party.longitude }}</li>
+    <li>Nombre d'inscrits : {{ party.nombreParticipant }}</li>
+    {% if organisateur %}
+        <li>Contact : {{ organisateur.prenom }} {{ organisateur.nom }} ({{ organisateur.email }})</li>
+    {% endif %}
+</ul>
+
+<p><a href="{{ url }}">Voir les détails de la party</a></p>
