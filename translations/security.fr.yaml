@@ -1,0 +1,3 @@
+# Messages JWT renvoyés par Lexik
+'Invalid JWT Token': 'Token invalide.'
+'Expired JWT Token': 'Token expiré : reconnecte-toi.'
