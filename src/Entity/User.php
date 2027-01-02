@@ -10,40 +10,50 @@ use App\Enum\RolesUser;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+// "user" est un mot réservé dans certaines bases (PostgreSQL)
+#[ORM\Table(name: '`user`')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    #[Groups(['user:read'])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['user:read'])]
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
+    #[Groups(['user:read'])]
     #[ORM\Column(length: 255)]
     private ?string $prenom = null;
 
+    #[Groups(['user:read'])]
     #[ORM\Column(length: 255)]
     private ?string $username = null;
 
-    #[ORM\Column(length: 255)]
+    #[Groups(['user:read'])]
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
     private ?string $password = null;
 
+    #[Groups(['user:read'])]
     #[ORM\Column(enumType: RolesUser::class)]
     private RolesUser $role;
 
+    #[Groups(['user:read'])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $profile_picture = null;
 
     /**
      * @var Collection<int, Inscription>
      */
-    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'id_user', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $user_inscriptions;
 
 
@@ -163,7 +173,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->user_inscriptions->contains($userInscription)) {
             $this->user_inscriptions->add($userInscription);
-            $userInscription->setIdUser($this);
+            $userInscription->setUser($this);
         }
 
         return $this;
@@ -173,8 +183,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->user_inscriptions->removeElement($userInscription)) {
             // set the owning side to null (unless already changed)
-            if ($userInscription->getIdUser() === $this) {
-                $userInscription->setIdUser(null);
+            if ($userInscription->getUser() === $this) {
+                $userInscription->setUser(null);
             }
         }
 
@@ -189,17 +199,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return false;
     }
 
+    // Identifiant utilisé pour la connexion et stocké dans le JWT
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
     }
 
+    // Rôles au format attendu par la sécurité Symfony
     public function getRoles(): array
     {
         return $this->is_admin() ? ['ROLE_ADMIN', 'ROLE_USER'] : ['ROLE_USER'];
     }
 
-
+    // Obsolète, mais encore exigée par l'interface en Symfony 7.4
     #[\Deprecated]
-    public function eraseCredentials(): void {}
+    public function eraseCredentials(): void
+    {
+    }
 }

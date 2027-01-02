@@ -37,7 +37,7 @@ class Party
     /**
      * @var Collection<int, Inscription>
      */
-    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'id_party', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'party', orphanRemoval: true)]
     private Collection $party_inscriptions;
 
     public function __construct()
@@ -141,7 +141,7 @@ class Party
     {
         if (!$this->party_inscriptions->contains($partyInscription)) {
             $this->party_inscriptions->add($partyInscription);
-            $partyInscription->setIdParty($this);
+            $partyInscription->setParty($this);
         }
 
         return $this;
@@ -151,8 +151,8 @@ class Party
     {
         if ($this->party_inscriptions->removeElement($partyInscription)) {
             // set the owning side to null (unless already changed)
-            if ($partyInscription->getIdParty() === $this) {
-                $partyInscription->setIdParty(null);
+            if ($partyInscription->getParty() === $this) {
+                $partyInscription->setParty(null);
             }
         }
 

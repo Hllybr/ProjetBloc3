@@ -8,6 +8,8 @@ use App\Enum\RolesInscription;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: InscriptionRepository::class)]
+// Un user ne peut être inscrit qu'une fois à la même party
+#[ORM\UniqueConstraint(name: 'uniq_inscription_user_party', columns: ['user_id', 'party_id'])]
 class Inscription
 {
     #[ORM\Id]
@@ -20,11 +22,11 @@ class Inscription
 
     #[ORM\ManyToOne(inversedBy: 'user_inscriptions')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $id_user = null;
+    private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'party_inscriptions')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Party $id_party = null;
+    private ?Party $party = null;
 
     public function getId(): ?int
     {
@@ -50,26 +52,26 @@ class Inscription
         return $this;
     }
 
-    public function getIdUser(): ?User
+    public function getUser(): ?User
     {
-        return $this->id_user;
+        return $this->user;
     }
 
-    public function setIdUser(?User $id_user): static
+    public function setUser(?User $user): static
     {
-        $this->id_user = $id_user;
+        $this->user = $user;
 
         return $this;
     }
 
-    public function getIdParty(): ?Party
+    public function getParty(): ?Party
     {
-        return $this->id_party;
+        return $this->party;
     }
 
-    public function setIdParty(?Party $id_party): static
+    public function setParty(?Party $party): static
     {
-        $this->id_party = $id_party;
+        $this->party = $party;
 
         return $this;
     }
